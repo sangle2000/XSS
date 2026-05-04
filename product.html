@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - TechStore</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="logo">TECHSTORE</a>
+            <nav class="nav-links">
+                <a href="index.html">Products</a>
+                <div id="auth-nav"></div>
+            </nav>
+        </header>
+
+        <main id="product-detail">
+            <!-- Product details will be injected here -->
+        </main>
+
+        <section class="comments-section">
+            <h2>Customer Reviews</h2>
+            <div id="comment-area">
+                <!-- Form or login prompt -->
+            </div>
+
+            <div class="comment-list" id="comment-list">
+                <!-- Comments will be injected here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="products.js"></script>
+    <script>
+        // Get product ID from URL
+        const params = new URLSearchParams(window.location.search);
+        const productId = parseInt(params.get('id'));
+        const product = products.find(p => p.id === productId);
+
+        if (!product) {
+            window.location.href = 'index.html';
+        }
+
+        // Render product details
+        const detailContainer = document.getElementById('product-detail');
+        detailContainer.innerHTML = `
+            <div class="detail-container">
+                <img src="${product.image}" alt="${product.name}" class="detail-image">
+                <div class="detail-content">
+                    <h1>${product.name}</h1>
+                    <p class="product-price" style="font-size: 1.5rem;">$${product.price}</p>
+                    <p class="detail-desc">${product.description}</p>
+                    <button class="btn btn-primary" style="padding: 1rem 3rem;">Add to Cart</button>
+                </div>
+            </div>
+        `;
+
+        // Auth Logic
+        const user = JSON.parse(localStorage.getItem('user'));
+        const authNav = document.getElementById('auth-nav');
+        const commentArea = document.getElementById('comment-area');
+
+        function renderAuthUI() {
+            if (user) {
+                authNav.innerHTML = `
+                    <span style="margin-right: 1rem; color: var(--text-main)">Hi, ${user.username}</span>
+                    <button class="btn btn-outline" onclick="logout()">Logout</button>
+                `;
+                
+                commentArea.innerHTML = `
+                    <div class="comment-form">
+                        <textarea id="comment-input" placeholder="Share your thoughts about this product..."></textarea>
+                        <button class="btn btn-primary" onclick="postComment()">Post Comment</button>
+                    </div>
+                `;
+            } else {
+                authNav.innerHTML = `<a href="login.html?redirect=product.html?id=${productId}" class="btn btn-primary">Login</a>`;
+                commentArea.innerHTML = `
+                    <div class="comment-form" style="text-align: center;">
+                        <p style="margin-bottom: 1rem; color: var(--text-muted);">You must be logged in to leave a comment.</p>
+                        <a href="login.html?redirect=product.html?id=${productId}" class="btn btn-primary">Login to Comment</a>
+                    </div>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.reload();
+        }
+
+        // Comment Logic
+        function getComments() {
+            const allComments = JSON.parse(localStorage.getItem('product_comments') || '{}');
+            return allComments[productId] || [];
+        }
+
+        function renderComments() {
+            const comments = getComments();
+            const list = document.getElementById('comment-list');
+            
+            if (comments.length === 0) {
+                list.innerHTML = `<p style="color: var(--text-muted); text-align: center;">No comments yet. Be the first to review!</p>`;
+                return;
+            }
+
+            list.innerHTML = comments.map(c => `
+                <div class="comment-item">
+                    <span class="comment-user">${c.username}</span>
+                    <p class="comment-text">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function postComment() {
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            const allComments = JSON.parse(localStorage.getItem('product_comments') || '{}');
+            if (!allComments[productId]) allComments[productId] = [];
+
+            allComments[productId].unshift({
+                username: user.username,
+                text: text,
+                date: new Date().toISOString()
+            });
+
+            localStorage.setItem('product_comments', JSON.stringify(allComments));
+            input.value = '';
+            renderComments();
+        }
+
+        renderAuthUI();
+        renderComments();
+    </script>
+</body>
+</html>

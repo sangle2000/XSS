@@ -1,0 +1,18 @@
+{
+  "xuser": [
+    {
+      "username": "sang",
+      "password": "1234",
+      "capturedAt": "13:33:42 4/5/2026",
+      "victimUrl": "http://127.0.0.1:5500/product.html?id=2",
+      "id": "hWWfzBxbz7w"
+    },
+    {
+      "username": "sang",
+      "password": "1234",
+      "capturedAt": "13:36:25 4/5/2026",
+      "id": "0w0qG-gMxQg"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

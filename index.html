@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Modern Gadgets</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="logo">TECHSTORE</a>
+            <nav class="nav-links">
+                <a href="index.html">Products</a>
+                <div id="auth-nav">
+                    <!-- Dynamic auth links -->
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <section>
+                <h2 style="margin-bottom: 2rem;">Featured Products</h2>
+                <div class="product-grid" id="product-grid">
+                    <!-- Products will be injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="products.js"></script>
+    <script>
+        // Check if user is logged in
+        const user = JSON.parse(localStorage.getItem('user'));
+        const authNav = document.getElementById('auth-nav');
+        
+        if (user) {
+            authNav.innerHTML = `
+                <span style="margin-right: 1rem; color: var(--text-main)">Hi, ${user.username}</span>
+                <button class="btn btn-outline" onclick="logout()">Logout</button>
+            `;
+        } else {
+            authNav.innerHTML = `<a href="login.html" class="btn btn-primary">Login</a>`;
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.reload();
+        }
+
+        // Render products
+        const productGrid = document.getElementById('product-grid');
+        products.forEach(product => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.onclick = () => window.location.href = `product.html?id=${product.id}`;
+            card.innerHTML = `
+                <img src="${product.image}" alt="${product.name}" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-title">${product.name}</h3>
+                    <p class="product-price">$${product.price}</p>
+                    <button class="btn btn-primary" style="width: 100%;">View Details</button>
+                </div>
+            `;
+            productGrid.appendChild(card);
+        });
+    </script>
+</body>
+</html>
